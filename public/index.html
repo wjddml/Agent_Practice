@@ -32,6 +32,13 @@
     cursor:pointer;
   }
   button:disabled{opacity:.45; cursor:default}
+  .row{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+  .ghost{
+    margin-top:14px; padding:13px 16px; background:transparent; color:var(--dim);
+    border:1px solid var(--line); font-weight:600; font-size:14px;
+  }
+  .ghost:hover{color:var(--fg); border-color:var(--dim)}
+  .copy{margin-top:18px}
   #out{margin-top:40px}
   .card{border-top:3px solid var(--line); padding-top:22px}
   .card .tag{font-size:13px; font-weight:700; letter-spacing:2px; color:var(--dim); margin-bottom:12px}
@@ -51,7 +58,11 @@
 
   <label for="q">무엇이 필요한가요</label>
   <textarea id="q" placeholder=""></textarea>
-  <button id="go">물어보기</button>
+  <div class="row">
+    <button id="go">물어보기</button>
+    <button id="ex" class="ghost" type="button">예시 넣기</button>
+    <button id="ex2" class="ghost" type="button">정보 뺀 예시</button>
+  </div>
 
   <div id="out"></div>
 
@@ -63,6 +74,7 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
+let 예시 = { 정상: "", 빈칸: "" };
 
 fetch("/api/meta").then(r => r.json()).then(m => {
   $("title").textContent = m.제목 || "남을 위한 AI";
@@ -70,6 +82,9 @@ fetch("/api/meta").then(r => r.json()).then(m => {
   $("q").placeholder = m.입력안내 || "";
   $("go").textContent = m.버튼 || "물어보기";
   document.title = m.제목 || document.title;
+  예시 = { 정상: m.예시 || "", 빈칸: m.빈칸예시 || "" };
+  if (!예시.정상) $("ex").style.display = "none";
+  if (!예시.빈칸) $("ex2").style.display = "none";
 }).catch(() => {});
 
 function 보여주기(상태, 내용) {
@@ -79,6 +94,18 @@ function 보여주기(상태, 내용) {
     '<div class="' + cls + '"><div class="tag">' + tag + '</div>' +
     '<div class="body"></div></div>';
   $("out").querySelector(".body").textContent = 내용;
+
+  // 정리된 카드는 노트나 단톡방에 바로 붙여 넣을 수 있게 복사 버튼을 붙인다.
+  if (상태 === "답" && 내용 !== "생각하는 중…") {
+    const b = document.createElement("button");
+    b.className = "ghost copy";
+    b.type = "button";
+    b.textContent = "카드 복사";
+    b.addEventListener("click", () => {
+      navigator.clipboard.writeText(내용).then(() => { b.textContent = "복사됨"; }).catch(() => {});
+    });
+    $("out").querySelector(".card").appendChild(b);
+  }
 }
 
 async function 물어보기() {
@@ -102,6 +129,8 @@ async function 물어보기() {
 }
 
 $("go").addEventListener("click", 물어보기);
+$("ex").addEventListener("click", () => { $("q").value = 예시.정상; $("q").focus(); });
+$("ex2").addEventListener("click", () => { $("q").value = 예시.빈칸; $("q").focus(); });
 $("q").addEventListener("keydown", (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key === "Enter") 물어보기();
 });
