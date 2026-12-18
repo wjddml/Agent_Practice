@@ -45,6 +45,20 @@
   .sec .v{font-size:17px; line-height:1.75; white-space:pre-wrap}
   .need{background:rgba(26,70,240,.18); color:#9DB2FF; padding:1px 5px; border-radius:3px; font-weight:600}
   @media (max-width:520px){ .sec{grid-template-columns:1fr; gap:4px} }
+  .promise{margin-top:28px; border:1px solid var(--line); border-radius:10px; background:var(--panel); padding:20px 22px}
+  .promise .ph{display:flex; justify-content:space-between; align-items:center; margin-bottom:6px}
+  .promise .ph b{font-size:15px; letter-spacing:.5px}
+  .badge{font-size:13px; font-weight:800; padding:5px 12px; border-radius:999px}
+  .badge.ok{background:rgba(46,204,113,.16); color:#5BE08F}
+  .badge.hold{background:rgba(255,176,32,.16); color:#FFC14D}
+  .pr{display:grid; grid-template-columns:30px 1fr; gap:10px; padding:12px 0; border-top:1px solid var(--line)}
+  .pr .ic{width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800}
+  .pr.ok .ic{background:rgba(46,204,113,.18); color:#5BE08F}
+  .pr.hold .ic{background:rgba(255,176,32,.18); color:#FFC14D}
+  .pr .pt{font-size:15px; font-weight:700}
+  .pr .pq{font-size:13px; color:var(--dim); margin-top:2px}
+  .pr .pd{font-size:14px; margin-top:6px; color:#D6D8DC}
+  .promise .pf{font-size:12px; color:#5E6066; margin-top:10px}
   #out{margin-top:40px}
   .card{border-top:3px solid var(--line); padding-top:22px}
   .card .tag{font-size:13px; font-weight:700; letter-spacing:2px; color:var(--dim); margin-bottom:12px}
@@ -80,6 +94,7 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
+let 마지막입력 = "";
 let 예시 = { 정상: "", 빈칸: "" };
 
 fetch("/api/meta").then(r => r.json()).then(m => {
@@ -138,6 +153,105 @@ function 카드그리기(el, 칸들) {
   }
 }
 
+// ── 명세서 2호: 검사하는 쪽 ─────────────────────────────
+// 카드를 고치지 않고, 인터뷰 기준 세 줄을 지켰는지만 판정한다.
+// AI를 다시 부르지 않는다. 만든 쪽과 같은 실수를 하지 않도록 규칙으로만 본다.
+const 단위 = "°C|℃|도|분|초|시간|sccm|slm|kW|W|mTorr|Torr|Pa|mbar|nm|μm|um|mm|cm|rpm|%|mA|V|K|회|장|개|번|배|Å";
+
+function 단위없는숫자(글) {
+  const 찾음 = [];
+  for (const 줄 of 글.split("\n")) {
+    const s = 줄.replace(/^\s*\d+[.)]\s*/, "");
+    const re = /(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)(?![\d.])/g;
+    let m;
+    while ((m = re.exec(s))) {
+      const 뒤 = s.slice(m.index + m[0].length).replace(/^\s+/, "");
+      if (new RegExp("^(" + 단위 + ")").test(뒤)) continue;
+      if (/^[(（]?\s*(단위 )?확인 필요/.test(뒤)) continue;
+      if (/^[/~\-–]/.test(뒤)) continue;
+      찾음.push(m[1]);
+    }
+  }
+  return 찾음;
+}
+
+function 검사하기(칸들, 메모) {
+  const 값 = (이름) => (칸들.find(c => c.이름 === 이름) || {}).값 || "";
+  const 조건 = 값("단계별 조건");
+  const 기록 = 값("실패·변경 기록");
+  const 결과 = [];
+
+  const 빠진단위 = 단위없는숫자(조건);
+  결과.push({
+    제목: "조건은 단위까지 숫자로",
+    원문: "“숫자는 단위까지 있어야 돼요. 없으면 없다고 써 있는 게 차라리 나아요.”",
+    통과: 빠진단위.length === 0,
+    이유: 빠진단위.length === 0
+      ? "단계별 조건의 숫자에 모두 단위가 있거나 '확인 필요'가 붙어 있습니다."
+      : "단위가 없는 숫자가 있습니다: " + 빠진단위.slice(0, 4).join(", "),
+  });
+
+  const 섞임 = 조건.match(/선배|감으로|느낌|대충|요령/);
+  결과.push({
+    제목: "요령은 조건과 따로",
+    원문: "“선배들이 감으로 하는 거랑 실제 조건은 따로 봐야 돼요.”",
+    통과: !섞임,
+    이유: 섞임 ? "단계별 조건 칸에 '" + 섞임[0] + "' 같은 요령이 섞여 있습니다." : "요령은 노하우 칸에만 있습니다.",
+  });
+
+  const 바꾼일 = /다시|추가|실패|바꿔|바꾼|변경|이상/.test(메모);
+  const 기록없음 = !기록 || 기록 === "없음";
+  결과.push({
+    제목: "실패한 것도 남기기",
+    원문: "“실패한 것도 남겨 줘요. 그게 제일 비싼 정보라서.”",
+    통과: !(바꾼일 && 기록없음),
+    이유: (바꾼일 && 기록없음)
+      ? "메모에는 다시 하거나 바꾼 일이 있는데 실패·변경 기록이 비어 있습니다."
+      : (기록없음 ? "메모에 다시 하거나 바꾼 일이 없습니다." : "실패·변경 기록이 남아 있습니다."),
+  });
+  return 결과;
+}
+
+function 약속그리기(결과) {
+  const 모두통과 = 결과.every(r => r.통과);
+  const box = document.createElement("div");
+  box.className = "promise";
+  const ph = document.createElement("div");
+  ph.className = "ph";
+  const t = document.createElement("b");
+  t.textContent = "이 카드가 지킨 약속";
+  const bd = document.createElement("span");
+  bd.className = "badge " + (모두통과 ? "ok" : "hold");
+  bd.textContent = 모두통과 ? "통과 · 넘겨줘도 됩니다" : "보류 · 넘기기 전에 확인";
+  ph.append(t, bd);
+  box.appendChild(ph);
+  for (const r of 결과) {
+    const row = document.createElement("div");
+    row.className = "pr " + (r.통과 ? "ok" : "hold");
+    const ic = document.createElement("div");
+    ic.className = "ic";
+    ic.textContent = r.통과 ? "✓" : "!";
+    const tx = document.createElement("div");
+    const pt = document.createElement("div");
+    pt.className = "pt";
+    pt.textContent = r.제목;
+    const pq = document.createElement("div");
+    pq.className = "pq";
+    pq.textContent = r.원문;
+    const pd = document.createElement("div");
+    pd.className = "pd";
+    pd.textContent = r.이유;
+    tx.append(pt, pq, pd);
+    row.append(ic, tx);
+    box.appendChild(row);
+  }
+  const pf = document.createElement("div");
+  pf.className = "pf";
+  pf.textContent = "인터뷰에서 받아 온 기준 세 줄로 검사합니다. 카드는 고치지 않고 판정만 합니다.";
+  box.appendChild(pf);
+  $("out").appendChild(box);
+}
+
 function 보여주기(상태, 내용) {
   const cls = 상태 === "물음" ? "card ask" : (상태 === "오류" ? "card err" : "card");
   const tag = 상태 === "물음" ? "먼저 확인할 것" : (상태 === "오류" ? "실패" : "답");
@@ -162,11 +276,13 @@ function 보여주기(상태, 내용) {
     });
     $("out").querySelector(".card").appendChild(b);
   }
+  if (칸들) 약속그리기(검사하기(칸들, 마지막입력));
 }
 
 async function 물어보기() {
   const 입력 = $("q").value.trim();
   if (!입력) { $("q").focus(); return; }
+  마지막입력 = 입력;
   $("go").disabled = true;
   보여주기("답", "생각하는 중…");
   try {
