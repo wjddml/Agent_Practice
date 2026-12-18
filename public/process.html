@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>만든 과정 — 공정 레시피 카드</title>
+<meta name="description" content="인터뷰부터 두 번의 점검까지, 공정 레시피 카드를 만든 과정">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231A46F0'/%3E%3Crect x='16' y='16' width='32' height='6' rx='3' fill='%23fff'/%3E%3Crect x='16' y='29' width='24' height='4' rx='2' fill='%23fff' opacity='.7'/%3E%3Crect x='16' y='38' width='28' height='4' rx='2' fill='%23fff' opacity='.7'/%3E%3Crect x='16' y='47' width='18' height='4' rx='2' fill='%23fff' opacity='.7'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#0B0B0C; --fg:#fff; --dim:#8A8D93; --blue:#1A46F0;
+    --line:#2A2C30; --panel:#16171A; --ok:#5BE08F; --hold:#FFC14D;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:64px 20px 96px}
+  .back{font-size:14px; color:var(--dim); text-decoration:none}
+  .back:hover{color:var(--fg)}
+  h1{font-size:40px; line-height:1.2; letter-spacing:-1.2px; font-weight:800; margin:18px 0 12px}
+  .desc{color:var(--dim); font-size:17px; line-height:1.7; margin:0 0 44px}
+  h2{font-size:13px; font-weight:700; letter-spacing:2px; color:#5E6066; margin:56px 0 18px}
+
+  .quotes{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+  .q{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px 16px}
+  .q .n{font-size:12px; font-weight:800; color:var(--blue); letter-spacing:1px}
+  .q p{margin:8px 0 10px; font-size:15px; line-height:1.6; font-weight:600}
+  .q .r{font-size:13px; color:var(--dim); line-height:1.5}
+
+  .tl{position:relative; margin:0; padding:0 0 0 28px; list-style:none}
+  .tl:before{content:""; position:absolute; left:7px; top:6px; bottom:6px; width:2px; background:var(--line)}
+  .tl li{position:relative; padding:0 0 30px}
+  .tl li:before{content:""; position:absolute; left:-27px; top:5px; width:14px; height:14px; border-radius:50%; background:var(--bg); border:2px solid var(--blue)}
+  .tl li.key:before{background:var(--blue)}
+  .tl .d{font-size:12px; font-weight:700; color:var(--blue); letter-spacing:1px}
+  .tl .t{font-size:18px; font-weight:700; margin:4px 0 6px}
+  .tl .x{font-size:15px; color:#C9CBD0; line-height:1.7}
+  .tag{display:inline-block; font-size:12px; font-weight:800; padding:3px 9px; border-radius:999px; margin-left:6px; vertical-align:2px}
+  .tag.ok{background:rgba(46,204,113,.16); color:var(--ok)}
+  .tag.hold{background:rgba(255,176,32,.16); color:var(--hold)}
+
+  .cmp{width:100%; border-collapse:collapse; font-size:15px}
+  .cmp th,.cmp td{padding:14px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
+  .cmp th{font-size:12px; letter-spacing:1px; color:#5E6066; font-weight:700}
+  .cmp td:first-child{color:var(--dim); width:34%}
+
+  .end{margin-top:56px; padding:24px 22px; border-radius:10px; border:1px solid var(--blue); background:rgba(26,70,240,.07); font-size:16px; line-height:1.75}
+  .end a{color:#9DB2FF; font-weight:700; text-decoration:none}
+  .foot{margin-top:56px; padding-top:20px; border-top:1px solid var(--line); color:#5E6066; font-size:13px; line-height:1.8}
+  .foot a{color:var(--dim)}
+  @media (max-width:560px){ h1{font-size:32px} .quotes{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">← 서비스로 돌아가기</a>
+  <h1>이 서비스를 만든 과정</h1>
+  <p class="desc">한 사람을 인터뷰하고, 그 사람이 직접 써 보게 하고, 막힌 곳을 고치기를 두 번 반복했습니다.
+    코드보다 "무엇을 지키게 할 것인가"를 먼저 정하는 데 시간을 가장 많이 썼습니다.</p>
+
+  <h2>인터뷰에서 받아 온 기준 세 줄</h2>
+  <div class="quotes">
+    <div class="q"><div class="n">기준 01</div><p>“숫자는 단위까지 있어야 돼요. 없으면 없다고 써 있는 게 차라리 나아요.”</p><div class="r">→ 모르는 값은 '확인 필요'로 표시</div></div>
+    <div class="q"><div class="n">기준 02</div><p>“선배들이 감으로 하는 거랑 실제 조건은 따로 봐야 돼요.”</p><div class="r">→ 요령은 '노하우' 칸에 따로</div></div>
+    <div class="q"><div class="n">기준 03</div><p>“실패한 것도 남겨 줘요. 그게 제일 비싼 정보라서.”</p><div class="r">→ '실패·변경 기록' 칸은 지우지 않음</div></div>
+  </div>
+
+  <h2>타임라인</h2>
+  <ol class="tl">
+    <li class="key">
+      <div class="d">11월 중순</div>
+      <div class="t">인터뷰 — 나노광전자학과 학부생 A</div>
+      <div class="x">진로, 대학과 현장의 간극, 공정 레시피 문제 중에서 매일 반복되는 장면이 있는 세 번째를 골랐습니다.
+        하드베이크 시간이 빠진 레시피를 따라 했다가 시편 하나를 버린 이야기가 출발점이었습니다.</div>
+    </li>
+    <li>
+      <div class="d">12월 9일</div>
+      <div class="t">첫 버전 — 메모를 네 칸 카드로</div>
+      <div class="x">공정 이름 / 단계별 조건 / 노하우 / 실패·변경 기록 네 칸과, 정보가 빠지면 되묻는 '멈춤'을 명세서에 적고 서비스에 넣었습니다.</div>
+    </li>
+    <li>
+      <div class="d">12월 9일</div>
+      <div class="t">1차 점검 <span class="tag hold">되물음 실패</span></div>
+      <div class="x">정보를 뺀 메모를 넣자 AI가 되묻지 않고 일반적인 식각 조건을 지어냈습니다.
+        A의 첫마디는 "이 값은 제가 안 적었는데 어디서 나온 거예요?"였습니다. 멈춤 문장을 판정할 수 있는 조건으로 고쳤습니다.</div>
+    </li>
+    <li>
+      <div class="d">12월 17일</div>
+      <div class="t">최종 3일 계획, 결과를 카드 모양으로</div>
+      <div class="x">글 덩어리로 나오던 결과를 네 칸으로 나눠 보여 주고, 모르는 값은 파란색으로 강조했습니다.</div>
+    </li>
+    <li>
+      <div class="d">12월 18일</div>
+      <div class="t">검사하는 쪽 추가 — "이 카드가 지킨 약속"</div>
+      <div class="x">만든 AI가 스스로를 검사하면 같은 실수를 놓칩니다. 그래서 기준 세 줄을 사람이 정한 규칙으로 다시 확인해
+        통과 · 보류를 보여 주는 패널을 붙였고, 되물을 때는 빠진 것을 크게 보여 주고 그 자리에서 보충하게 했습니다.</div>
+    </li>
+    <li>
+      <div class="d">12월 18일</div>
+      <div class="t">2차 점검 <span class="tag ok">되물음 통과</span></div>
+      <div class="x">같은 메모에서 이번에는 카드를 만들지 않고 "어떤 공정이었나요?"라고 물었습니다.
+        A는 초록색 '통과' 배지를 "후배한테 그냥 넘겨도 된다"는 신호로 읽었습니다.</div>
+    </li>
+    <li class="key">
+      <div class="d">12월 19일</div>
+      <div class="t">마무리 — 넘겨줄 수 있는 카드</div>
+      <div class="x">첫 화면에 누구를 위한 서비스인지와 사용 흐름을 넣고, 이 과정 페이지를 만들었습니다.</div>
+    </li>
+  </ol>
+
+  <h2>1차 점검과 2차 점검</h2>
+  <table class="cmp">
+    <tr><th>확인할 것</th><th>1차</th><th>2차</th></tr>
+    <tr><td>정보를 빼면 되묻는가</td><td><span class="tag hold">X</span> 조건을 지어냄</td><td><span class="tag ok">O</span> 빠진 것 하나를 물음</td></tr>
+    <tr><td>기준 세 줄</td><td><span class="tag hold">△</span> 단위를 짐작해 단정</td><td><span class="tag ok">O</span> '단위 확인 필요' 표시</td></tr>
+    <tr><td>결과 읽기</td><td>글 덩어리 하나</td><td>네 칸 카드 + 약속 패널</td></tr>
+    <tr><td>대상자의 쓰임</td><td>내 기록 정리</td><td>후배에게 넘기는 인수인계</td></tr>
+  </table>
+
+  <div class="end">
+    가장 크게 배운 것은, 이 서비스에서 제일 중요한 기능이 답을 잘 만드는 것이 아니라
+    <b>모를 때 멈추는 것</b>이었다는 점입니다. 레시피에 지어낸 숫자 하나가 섞이면 정리하지 않은 것보다 위험하기 때문입니다.
+    <br><br><a href="/">직접 써 보기 →</a>
+  </div>
+
+  <div class="foot">
+    인터뷰 원문, 명세서, 점검 기록은 GitHub 저장소의 <code>docs/</code> 폴더에 있습니다.<br>
+    대상자의 이름과 소속은 지웠습니다.
+  </div>
+</div>
+</body>
+</html>
