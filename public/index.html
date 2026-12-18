@@ -59,6 +59,14 @@
   .pr .pq{font-size:13px; color:var(--dim); margin-top:2px}
   .pr .pd{font-size:14px; margin-top:6px; color:#D6D8DC}
   .promise .pf{font-size:12px; color:#5E6066; margin-top:10px}
+  .ask{border:1px solid var(--blue); border-top-width:3px; border-radius:10px; padding:22px 22px 20px; background:rgba(26,70,240,.07)}
+  .ask .tag{font-size:15px; letter-spacing:.5px}
+  .ask .body{font-size:22px; font-weight:700; line-height:1.5}
+  .why{font-size:14px; color:var(--dim); margin-top:10px; line-height:1.6}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+  .chip{font-size:13px; font-weight:700; padding:6px 12px; border-radius:999px; border:1px dashed var(--blue); color:#9DB2FF}
+  .more{margin-top:16px}
+  .more textarea{min-height:70px; font-size:15px}
   #out{margin-top:40px}
   .card{border-top:3px solid var(--line); padding-top:22px}
   .card .tag{font-size:13px; font-weight:700; letter-spacing:2px; color:var(--dim); margin-bottom:12px}
@@ -277,6 +285,50 @@ function 보여주기(상태, 내용) {
     $("out").querySelector(".card").appendChild(b);
   }
   if (칸들) 약속그리기(검사하기(칸들, 마지막입력));
+  if (상태 === "물음") 되물음꾸미기();
+}
+
+// 멈춤이 이 서비스의 핵심이라, 되물을 때는 무엇이 빠졌는지 크게 보여 주고
+// 그 자리에서 보충해 다시 정리할 수 있게 한다.
+function 되물음꾸미기() {
+  const card = $("out").querySelector(".card");
+  card.querySelector(".tag").textContent = "잠깐, 이게 빠졌어요";
+  const 질문 = card.querySelector(".body").textContent;
+  const 빠진것 = [];
+  if (/공정|종류/.test(질문)) 빠진것.push("공정 종류");
+  if (/온도|시간|수치|숫자|조건|파워|유량|압력/.test(질문)) 빠진것.push("조건 수치");
+  if (!빠진것.length) 빠진것.push("추가 정보");
+
+  const why = document.createElement("div");
+  why.className = "why";
+  why.textContent = "지어낸 숫자가 들어간 레시피는 없는 레시피보다 위험해서, 카드를 만들기 전에 빠진 것부터 묻습니다.";
+  const chips = document.createElement("div");
+  chips.className = "chips";
+  for (const c of 빠진것) {
+    const s = document.createElement("span");
+    s.className = "chip";
+    s.textContent = c + " 빠짐";
+    chips.appendChild(s);
+  }
+  const more = document.createElement("div");
+  more.className = "more";
+  const ta = document.createElement("textarea");
+  ta.placeholder = "빠진 내용만 적어 주세요. 처음 메모에 이어 붙여 다시 정리합니다.";
+  const bt = document.createElement("button");
+  bt.type = "button";
+  bt.textContent = "보충해서 다시 정리";
+  bt.addEventListener("click", () => {
+    const 보충 = ta.value.trim();
+    if (!보충) {
+      ta.focus();
+      return;
+    }
+    $("q").value = (마지막입력 ? 마지막입력 + "\n" : "") + 보충;
+    물어보기();
+  });
+  more.append(ta, bt);
+  card.append(why, chips, more);
+  ta.focus();
 }
 
 async function 물어보기() {
