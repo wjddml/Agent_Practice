@@ -3,8 +3,8 @@
 선배들의 반도체 공정 레시피가 노트·단톡방·구두 전달로 흩어져 있는 연구실 학부생 한 사람을 위해,
 실험 직후 대충 적은 공정 메모를 **다음 사람이 그대로 따라 할 수 있는 레시피 카드**로 정리해 주는 웹 서비스입니다.
 
-- 배포 주소: `https://<프로젝트이름>.pages.dev` ← Cloudflare Pages 주소 기입
-- 만든 과정: 배포 주소 뒤에 `/process.html` (첫 화면 아래 링크)
+- 배포 주소: https://agent-practice.pages.dev
+- 만든 과정: https://agent-practice.pages.dev/process.html (첫 화면 아래 링크)
 - 설명서(명세): [`AGENTS.md`](AGENTS.md)
 - 인터뷰 · 명세서 · 점검 · 계획 · 회고: [`docs/`](docs)
 
