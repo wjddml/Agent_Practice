@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>남을 위한 AI</title>
+<title>공정 레시피 카드</title>
+<meta name="description" content="실험 직후 대충 적은 반도체 공정 메모를, 다음 사람이 그대로 따라 할 수 있는 레시피 카드로 정리해 주는 서비스">
+<meta property="og:title" content="공정 레시피 카드 — 남을 위한 AI">
+<meta property="og:description" content="흩어진 공정 메모를 넘겨줄 수 있는 레시피 카드로. 빠진 정보는 지어내지 않고 되묻습니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231A46F0'/%3E%3Crect x='16' y='16' width='32' height='6' rx='3' fill='%23fff'/%3E%3Crect x='16' y='29' width='24' height='4' rx='2' fill='%23fff' opacity='.7'/%3E%3Crect x='16' y='38' width='28' height='4' rx='2' fill='%23fff' opacity='.7'/%3E%3Crect x='16' y='47' width='18' height='4' rx='2' fill='%23fff' opacity='.7'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
   :root{
@@ -74,6 +78,15 @@
   .ask{border-top-color:var(--blue)}
   .ask .tag{color:var(--blue)}
   .err{border-top-color:#8A8D93}
+  .for{margin:-12px 0 44px; padding:22px 22px 20px; border-radius:10px; background:var(--panel); border:1px solid var(--line)}
+  .for-k{font-size:12px; font-weight:700; letter-spacing:2px; color:var(--blue); margin-bottom:8px}
+  .for-v{margin:0; font-size:15px; line-height:1.75; color:#D6D8DC}
+  .flow{list-style:none; margin:18px 0 0; padding:0; display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+  .flow li{font-size:13px; font-weight:600; line-height:1.4; padding:12px 12px 11px; border-radius:8px; background:#1D1F23; color:#E6E7EA}
+  .flow li b{display:block; font-size:11px; color:var(--blue); letter-spacing:1px; margin-bottom:4px}
+  .foot a{color:#9DB2FF; text-decoration:none; font-weight:700}
+  .foot a:hover{text-decoration:underline}
+  @media (max-width:520px){ .flow{grid-template-columns:repeat(2,1fr)} }
   .foot{margin-top:72px; padding-top:20px; border-top:1px solid var(--line);
         color:#5E6066; font-size:13px; line-height:1.8}
   @media (max-width:520px){ h1{font-size:34px} .wrap{padding:48px 18px 72px} }
@@ -84,7 +97,19 @@
   <h1 id="title">준비 중</h1>
   <p class="desc" id="desc"></p>
 
-  <label for="q">무엇이 필요한가요</label>
+  <div class="for">
+    <div class="for-k">누구를 위해 만들었나</div>
+    <p class="for-v">반도체 공정 레시피가 선배 노트·단톡방·구두 전달로 흩어져 있는 연구실 학부생 한 사람을 위해 만들었습니다.
+      실험이 끝나면 정리를 미루고, 다음 실험 직전에 "지난번에 실제로 쓴 값"을 다시 찾던 사람입니다.</p>
+    <ol class="flow">
+      <li><b>01</b>실험 메모 붙여 넣기</li>
+      <li><b>02</b>네 칸 레시피 카드</li>
+      <li><b>03</b>약속 세 줄 확인</li>
+      <li><b>04</b>후배에게 넘기기</li>
+    </ol>
+  </div>
+
+  <label for="q">오늘 실험 메모</label>
   <textarea id="q" placeholder=""></textarea>
   <div class="row">
     <button id="go">물어보기</button>
@@ -96,7 +121,8 @@
 
   <div class="foot">
     입력한 내용은 저장하지 않습니다. 답변을 만드는 데에만 쓰이고 바로 사라집니다.<br>
-    사람 이름, 연락처, 학번 같은 것은 적지 마세요.
+    사람 이름, 연락처, 학번 같은 것은 적지 마세요.<br><br>
+    <a href="/process.html">이 서비스를 만든 과정 보기 →</a>
   </div>
 </div>
 
